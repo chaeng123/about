@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: https://chaeng123.github.io; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>글쓰기 · 이창현</title><link rel="stylesheet" href="editor.css"><script defer src="editor.js"></script>
+</head>
+<body>
+<header><a href="https://chaeng123.github.io/about/ko/" class="brand"><svg width="32" height="32" viewBox="0 0 36 36" fill="none"><path stroke="currentColor" stroke-width="4" d="M26 9A13 13 0 1 0 26 27M18 10V22H33"/><circle cx="31" cy="8" r="3" fill="currentColor"/></svg>이창현</a><span class="thin">/</span>글쓰기<span class="grow"></span><button id="account">로그인</button><button id="library">내 글</button><button id="fresh">새 글</button><button class="primary" id="publish">발행하기 ↗</button></header>
+<main>
+<div class="controls"><div class="switch"><button data-view="edit">작성</button><button data-view="both">나란히</button><button data-view="preview">미리보기</button></div><span class="grow"></span><span id="state" role="status"></span></div>
+<section id="page">
+<div class="editor">
+<div class="meta"><select id="lang" aria-label="언어"><option value="ko">한국어</option><option value="en">English</option></select><input type="date" id="day" aria-label="작성일"><span class="grow"></span><button id="options">글 설정</button></div>
+<div id="settings" hidden><label>주소에 쓸 영문 이름<input id="slug" placeholder="비워 두면 자동 생성" maxlength="75"></label><label>번역 연결 이름<input id="ref" placeholder="선택 사항 · 두 언어에 같은 값 입력"></label></div>
+<input id="title" aria-label="글 제목" maxlength="180" placeholder="제목을 입력하세요">
+<div class="tools"><button data-md="heading" title="소제목">H2</button><button data-md="bold" title="굵게"><b>B</b></button><button data-md="italic" title="기울임"><i>I</i></button><button data-md="quote" title="인용">❞</button><button data-md="list" title="목록">☷</button><button data-md="code" title="코드">&lt;/&gt;</button><button data-md="link">링크</button><button id="photo">＋ 사진</button><input hidden id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple></div>
+<textarea id="body" aria-label="본문" placeholder="오늘 기록하고 싶은 이야기를 적어보세요.&#10;&#10;사진을 끌어 놓거나 붙여넣을 수 있습니다."></textarea>
+<div id="images"></div>
+</div>
+<article id="preview"><small id="dateLine"></small><h1 id="heading"></h1><div id="render"></div></article>
+</section>
+<footer><span id="count"></span><span class="grow"></span><button id="save">임시저장</button><button id="export">파일 저장 ↓</button></footer>
+<p class="foot">초안은 이 브라우저에만 저장됩니다. 환자 식별 정보와 병원 내부 자료는 입력하지 마세요.</p>
+</main>
+<dialog id="modal"><div class="bar"><h2 id="caption"></h2><span class="grow"></span><button id="close" aria-label="닫기">✕</button></div><div id="panel"></div></dialog>
+</body></html>
