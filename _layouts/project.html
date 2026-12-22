@@ -1,0 +1,13 @@
+---
+layout: default
+---
+{% assign home = '/ko/' %}{% if page.lang == 'en' %}{% assign home = '/' %}{% endif %}
+<article>
+<a href="{{ home | relative_url }}#work">← {% if page.lang == 'en' %}All projects{% else %}프로젝트 목록{% endif %}</a>
+<p class="eyebrow">{{ page.number }} &nbsp;/&nbsp; {{ page.status }}</p>
+<h1>{{ page.title }}</h1>
+<p class="stack">{{ page.stack }}</p>
+{{ content }}
+{% if page.links %}<p class="links">{% for l in page.links %}<a href="{{ l.url }}">{{ l.title }} ↗</a>{% endfor %}</p>{% endif %}
+<a class="next" href="{{ page.next_url | relative_url }}">{% if page.lang == 'en' %}Next project{% else %}다음 프로젝트{% endif %} · {{ page.next_title }} →</a>
+</article>

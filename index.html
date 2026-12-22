@@ -1,0 +1,87 @@
+---
+layout: home
+lang: en
+title: "Changhyun Lee"
+description: "Projects, research and writing by Changhyun Lee, an emergency nurse building clinical AI from the bedside."
+permalink: /
+---
+
+<section class="hero">
+<div>
+<p class="eyebrow">Changhyun Lee &nbsp;/&nbsp; RN</p>
+<h1>From Bedside<br>to <span>Algorithm.</span></h1>
+<p>I’m Changhyun Lee, an emergency nurse at Seoul National University Hospital and a master’s student in nursing informatics. I build tools to reduce the time nurses spend on documentation and coordination so they can spend more time with patients.</p>
+<div class="buttons"><a href="#work">Explore projects ↓</a><a href="{{ '/Changhyun-Lee-CV.pdf' | relative_url }}">View CV ↗</a></div>
+</div>
+<div class="art" aria-hidden="true">{% include signal.svg %}</div>
+</section>
+
+<section id="work">
+<h2>Selected projects</h2>
+<div class="cards">
+<a class="project" href="{{ '/projects/dutylink/' | relative_url }}">
+<small>On the App Store</small>
+<h3>Dutylink <span>↗</span></h3>
+<p>An iOS app I co-founded with a fellow nurse to share shift schedules.</p>
+</a>
+<a class="project" href="{{ '/projects/health-navigator/' | relative_url }}">
+<small>Live on Kakao PlayMCP</small>
+<h3>Health_Navigator <span>↗</span></h3>
+<p>Organizes symptoms, suggests which department to visit and finds nearby clinics in Korea.</p>
+</a>
+<a class="project" href="{{ '/projects/hf-guide/' | relative_url }}">
+<small>In development</small>
+<h3>HF Guide <span>↗</span></h3>
+<p>An AI agent for personalized discharge education in heart failure.</p>
+</a>
+<a class="project" href="{{ '/projects/handoff/' | relative_url }}">
+<small>Prototype</small>
+<h3>Nursing handoff assistant <span>↗</span></h3>
+<p>A transfer handoff draft that nurses review and edit before sharing.</p>
+</a>
+</div>
+</section>
+
+<section id="research" class="rows">
+<h2>Research</h2>
+<div>
+<small>BMC Anesthesiology · 2026 · Co-author</small>
+<h3>HeLP-BAG score</h3>
+<p>We developed a score to predict 30-day postoperative mortality using clinical data collected in the 24 hours before surgery.</p>
+<p class="links"><a href="https://doi.org/10.1186/s12871-026-03907-8">Full paper ↗</a><a href="https://pubmed.ncbi.nlm.nih.gov/42260375/">PubMed ↗</a></p>
+<hr>
+<small>Kyung Hee University · Undergraduate research</small>
+<h3>Wearable data and nurse burnout</h3>
+<p>I aligned smartwatch signals, shifts and survey responses from 74 nurses. I used heart rate variability and activity data to study stress, workload and fatigue during shifts and explored whether these patterns could help predict burnout.</p>
+<p class="stack">PPG · HRV · PyTorch · CNN · Transformer</p>
+<hr>
+<small>Clinical data and standards</small>
+<p>MIMIC-IV · INSPIRE · FHIR R4</p>
+</div>
+</section>
+
+<section id="experience" class="rows">
+<h2>Experience and education</h2>
+<div>
+<div class="item"><b>Seoul National University Hospital</b><span>Emergency Department · Registered Nurse</span></div>
+<div class="item"><b>Nursing informatics</b><span>Master’s student</span></div>
+<div class="item"><b>Kyung Hee University</b><span>BSN · Undergraduate researcher in infection, disaster and patient safety</span></div>
+<div class="item"><b>RN licensure</b><span>South Korea · United States</span></div>
+</div>
+</section>
+
+<section id="awards" class="rows">
+<h2>Awards and talks</h2>
+<div>
+<div class="item"><b>2026 · SNUH Medical AI Conference</b><span>Talk · Back to the bedside: How AI agents give nurses time back</span></div>
+<div class="item"><b>2026 · SNUH AI for Nursing competition</b><span>Grand Prize · Joint award</span></div>
+<div class="item"><b>2024 · Korea Clinical Datathon</b><span>Winner</span></div>
+</div>
+</section>
+
+<section id="writing" class="rows">
+<h2>Writing</h2>
+<div>
+{% include list.html limit=3 %}
+</div>
+</section>

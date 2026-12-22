@@ -1,0 +1,5 @@
+{% assign shown = 0 %}
+{% for p in site.posts %}{% if p.ref and p.lang != page.lang %}{% continue %}{% endif %}{% if shown == include.limit %}{% break %}{% endif %}{% assign shown = shown | plus: 1 %}
+<a class="item" href="{{ p.url | relative_url }}" lang="{{ p.lang }}"><b>{{ p.title }}</b><time datetime="{{ p.date | date: '%Y-%m-%d' }}">{{ p.date | date: "%Y.%m.%d" }}</time></a>
+{% endfor %}
+{% if shown == 0 %}<p>{% if page.lang == 'en' %}No posts yet.{% else %}아직 올린 글이 없습니다.{% endif %}</p>{% endif %}

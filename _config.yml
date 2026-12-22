@@ -1,0 +1,21 @@
+title: "이창현 Changhyun Lee"
+description: "ER nurse building clinical AI from the bedside."
+url: "https://chaeng123.github.io"
+baseurl: "/about"
+timezone: Asia/Seoul
+permalink: /posts/:year/:month/:day/:title/
+
+# 공개할 것만 채우세요. 비워 두면 화면에 나오지 않습니다.
+email: ""
+linkedin: ""   # 전체 주소. 예: https://www.linkedin.com/in/...
+github: "https://github.com/chaeng123"
+
+defaults:
+  - scope: { path: "", type: "posts" }
+    values: { layout: post, lang: ko }
+  - scope: { path: "projects" }
+    values: { layout: project, lang: en }
+  - scope: { path: "ko/projects" }
+    values: { layout: project, lang: ko }
+
+exclude: [README.md, 글-양식.md]
