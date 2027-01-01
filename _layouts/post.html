@@ -6,5 +6,5 @@ layout: default
 <a href="{{ posts | relative_url }}">← {% if page.lang == 'en' %}All writing{% else %}글 목록{% endif %}</a>
 <p class="eyebrow"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%Y.%m.%d" }}</time></p>
 <h1>{{ page.title }}</h1>
-{{ content }}
+{{ content | replace: '<img ', '<img loading="lazy" ' }}
 </article>

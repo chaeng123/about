@@ -46,6 +46,11 @@ module.exports=async(req,res)=>{
    const ls=await gh(repo+'/contents/_posts?ref=main');
    return send({posts:ls.filter(x=>pathOK.test(x.path)).map(x=>x.path).sort().reverse()})
   }
+  const photo=async data=>{
+   if(typeof data!=='string'||!data.startsWith('/9j/'))fail(400,'첨부 사진을 확인하세요.');
+   return (await gh(repo+'/git/blobs','POST',{content:data,encoding:'base64'})).sha
+  };
+  if(action==='photo')return send({blob:await photo(req.body.data)}); // 사진은 한 장씩 먼저 받고, save에서 글과 함께 커밋한다
   if(typeof path!=='string'||!pathOK.test(path))fail(400,'글 파일 이름을 확인하세요.');
   if(action==='read'){
    const f=await gh(repo+'/contents/'+path+'?ref=main');
@@ -55,7 +60,7 @@ module.exports=async(req,res)=>{
   if(action==='delete'&&/^[a-f0-9]{40}$/.test(sha)){
    await gh(repo+'/contents/'+path,'DELETE',{branch:'main',sha,message:'Remove '+path});return send({ok:true})
   }
-  if(action!=='save'||typeof text!=='string'||Buffer.byteLength(text)>400000||!text.startsWith('---\n')||!Array.isArray(files)||files.length>12)fail(400,'제목, 본문 길이와 첨부 파일 수를 확인하세요.');
+  if(action!=='save'||typeof text!=='string'||Buffer.byteLength(text)>400000||!text.startsWith('---\n')||!Array.isArray(files)||files.length>50)fail(400,'제목, 본문 길이와 첨부 파일 수를 확인하세요.');
   const head=await gh(repo+'/git/ref/heads/main'), parent=head.object.sha;
   const latest=await gh(repo+'/git/commits/'+parent);
   const tree=await gh(repo+'/git/trees/'+latest.tree.sha+'?recursive=1');
@@ -64,11 +69,10 @@ module.exports=async(req,res)=>{
   if((current?.sha||'')!==(sha||''))fail(409,'같은 주소의 글이 있거나 원문이 바뀌었습니다. 내 글에서 새로 열어 주세요.');
   const changes=[{path,mode:'100644',type:'blob',content:text}];
   for(const file of files){
-   if(!/^[a-f0-9-]{36}\.jpg$/.test(file.name)||typeof file.data!=='string'||!file.data.startsWith('/9j/')||!text.includes('/about/assets/writing/'+file.name))fail(400,'첨부 사진을 확인하세요.');
+   if(!/^[a-f0-9-]{36}\.jpg$/.test(file.name)||!text.includes('/about/assets/writing/'+file.name))fail(400,'첨부 사진을 확인하세요.');
    const dest='assets/writing/'+file.name;
    if(tree.tree.some(x=>x.path===dest))fail(409,'사진 이름이 중복됩니다.');
-   const blob=await gh(repo+'/git/blobs','POST',{content:file.data,encoding:'base64'});
-   changes.push({path:dest,mode:'100644',type:'blob',sha:blob.sha})
+   changes.push({path:dest,mode:'100644',type:'blob',sha:/^[a-f0-9]{40}$/.test(file.blob)?file.blob:await photo(file.data)})
   }
   const next=await gh(repo+'/git/trees','POST',{base_tree:latest.tree.sha,tree:changes});
   const commit=await gh(repo+'/git/commits','POST',{tree:next.sha,parents:[parent],message:(current?'Edit ':'Publish ')+path});
