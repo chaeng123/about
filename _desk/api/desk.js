@@ -78,6 +78,6 @@ module.exports=async(req,res)=>{
   const commit=await gh(repo+'/git/commits','POST',{tree:next.sha,parents:[parent],message:(current?'Edit ':'Publish ')+path});
   const saved=await gh(repo+'/contents/'+path+'?ref='+commit.sha);
   await gh(repo+'/git/refs/heads/main','PATCH',{sha:commit.sha,force:false});
-  return send({sha:saved.sha,commit:commit.sha});
+  return send({sha:saved.sha,commit:commit.sha,at:commit.committer?.date});
  }catch(e){res.status(e.status||500).json({error:e.status?e.message:'요청을 완료하지 못했습니다. 내 글에서 반영 여부를 확인하세요.'})}
 }

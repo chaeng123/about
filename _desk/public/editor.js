@@ -272,14 +272,14 @@ async function upload(files,line){ // 사진을 한 장씩 보낸다. 중간에 
  }
  return out
 }
-async function arrive(path,commit){ // 사이트는 빌드할 때마다 style.css 뒤에 커밋 번호를 붙인다(_layouts/default.html). 그 번호가 보이면 이번 글이 올라간 것이다.
+async function arrive(path,commit,at){ // 사이트는 만들 때마다 style.css 뒤에 그 시각(초)을 붙인다(_layouts/default.html). 이번 커밋보다 늦은 시각이 보이면 새 글이 올라간 것이다.
  const id=show('GitHub에 저장했습니다'),url=base+'/about/posts/'+path.slice(7,17).replaceAll('-','/')+'/'+path.slice(18,-3)+'/',line=el('p','사이트에 반영하는 중입니다. 보통 1분쯤 걸리고, 이 창은 닫아도 됩니다.');
  line.setAttribute('role','status');panel.append(line);link('배포 확인','https://github.com/chaeng123/about/commit/'+commit);
  const latest=()=>url+'?v='+Date.now(); // 브라우저가 최대 10분 동안 보여주는 예전 화면을 건너뛴다
- let live=false;
+ let live=false;const since=Date.parse(at)||Date.now();
  for(let i=0;i<36&&!live;i++){
   await new Promise(done=>setTimeout(done,5000));
-  live=await fetch(latest(),{cache:'no-store'}).then(async r=>r.ok&&(await r.text()).includes('style.css?v='+commit.slice(0,7)),()=>false)
+  live=await fetch(latest(),{cache:'no-store'}).then(async r=>r.ok&&(await r.text()).match(/style\.css\?v=(\d+)/)?.[1]*1000>since,()=>false)
  }
  if(id!==generation||!modal.open){if(live)say('발행한 글이 사이트에 반영됐습니다.');return}
  line.textContent=live?'사이트에 반영됐습니다.':'아직 반영을 확인하지 못했습니다. 잠시 뒤 글 보기를 눌러 주세요.';
@@ -300,7 +300,7 @@ $('publish').onclick=async()=>{
     cancel.disabled=true;line.textContent='글 올리는 중…';
     const r=await api('save',{...d,files});for(const f of d.files)fresh.set(dir+f.name,face(f));doc.path=d.path;doc.sha=r.sha;doc.slug=d.path.slice(18,-3);$('slug').value=doc.slug;$('slug').disabled=$('day').disabled=true;doc.files=[];picked='';render();
     await discard(doc.id);doc.touched=0;say('GitHub 저장 완료');
-    arrive(d.path,r.commit)
+    arrive(d.path,r.commit,r.at)
    }catch(e){line.textContent='';throw e}finally{busy=false;cancel.disabled=$('close').disabled=false}
   },'primary'))
  }catch(e){report(e)}
