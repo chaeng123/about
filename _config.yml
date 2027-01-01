@@ -5,6 +5,10 @@ baseurl: "/about"
 timezone: Asia/Seoul
 permalink: /posts/:year/:month/:day/:title/
 
+# 글에서 Enter 한 번도 줄바꿈으로 보여줍니다.
+kramdown:
+  hard_wrap: true
+
 # 공개할 것만 채우세요. 비워 두면 화면에 나오지 않습니다.
 email: ""
 linkedin: "https://www.linkedin.com/in/chlee-nurse/"   # 전체 주소. 예: https://www.linkedin.com/in/...

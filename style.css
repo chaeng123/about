@@ -67,6 +67,12 @@ article p:not([class]){margin:6px 0 18px}
 article .stack{margin:6px 0;font-size:15px}
 article .links{margin:32px 0 0}
 article img{display:block;max-width:100%;height:auto;margin-inline:auto;border-radius:12px}
+article img+br,article img+br+em+br{display:none}
+article img:first-child+em:last-child,article img+br+em:last-child,article img+br+em:has(+br){display:block;margin-top:10px;text-align:center;font-style:normal;font-size:15px;line-height:1.6;text-wrap:balance}
+/* 글: 사진은 바로 위 글과 한 묶음으로 보이게, 소제목은 확실히 끊어 보이게 */
+.page-post article p:has(>img){margin:22px 0 46px}
+.page-post article p:has(>img)+p:has(>img){margin-top:-28px}
+.page-post article h2{margin:76px 0 14px;font-size:28px}
 article pre{overflow-x:auto;padding:16px 18px;border-radius:12px;background:var(--tint)}
 article blockquote{margin:24px 0;padding:4px 0 4px 22px;border-left:1px solid var(--accent)}
 .next{display:block;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:15px;font-weight:600}
@@ -107,7 +113,7 @@ header{gap:6px 13px;font-size:14px}
 }
 
 /* 글쓰기 편집기에서 고른 사진 크기. 휴대폰에서는 본문 폭에 맞춰 줄인다 */
-@media(max-width:560px){article img[width="280"]{width:56%}article img[width="420"]{width:76%}article img[width="560"]{width:90%}}
+@media(max-width:560px){article img[width="280"]{width:56%}article img[width="420"]{width:76%}article img[width="560"]{width:90%}.page-post article h2{margin-top:58px;font-size:26px}}
 
 .portrait{width:60px;height:60px;vertical-align:middle;margin-right:16px;border-radius:50%}
 .hero .eyebrow:has(.portrait):before{display:none}

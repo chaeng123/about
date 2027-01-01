@@ -65,8 +65,9 @@ function openDoc(d={}){
  clearTimeout(timer);forget(doc?.files||[]);picked='';doc={id:uuid(),lang:'ko',day:today(),files:[],extra:[],...d};fields.forEach(k=>$(k).value=doc[k]||'');
  $('day').disabled=$('slug').disabled=!!doc.path;$('settings').hidden=true;modal.close();view(mobile.matches?'edit':'both');render();say(doc.path?'게시된 글 수정':doc.touched?'초안 불러옴':'새 글')
 }
-// 본문 속 사진: ![설명](주소){: width="420"} — 사이트를 만드는 kramdown이 읽는 크기 표기
-const PHOTO=/!\[([^\]\n]*)\]\((\/about\/assets\/[\w./-]+)\)(?:\{:([^}\n]*)\})?/g;
+// 본문 속 사진: ![사진](주소){: width="420"} — 사이트를 만드는 kramdown이 읽는 크기 표기. 바로 다음 줄의 *글*은 사진 아래 가운데에 놓이는 설명(style.css)
+const PHOTO=/!\[([^\]\n]*)\]\((\/about\/assets\/[\w./-]+)\)(?:\{:([^}\n]*)\})?(?:\n\*([^*\n]+)\*(?=[ \t]*(?:\n|$)))?/g;
+const markup=(m,attr,cap)=>'!['+m[1]+']('+m[2]+')'+(attr&&'{: '+attr+'}')+(cap?'\n*'+cap+'*':'');
 const fileOf=url=>doc.files.find(f=>dir+f.name===url),used=()=>doc.files.filter(f=>body.value.includes(dir+f.name));
 const widthOf=attr=>{const m=attr.match(/\bwidth="?([\d.]+)(%?)/);return m?m[2]?m[1]*column/100:+m[1]:0};
 const faces=new WeakMap(),fresh=new Map(); // fresh: 방금 발행한 사진은 배포가 끝날 때까지 이 브라우저의 사본을 보여준다
@@ -81,15 +82,15 @@ let shots=new Map(),before=new Map(); // 다시 그릴 때 같은 <img>를 써�
 function photo(url,src,alt,w){
  const box=el('span','','shot'),pic=el('button','','pic');let img=before.get(src);before.delete(src);
  if(!img){img=el('img');img.src=src;img.onerror=()=>shots.delete(src)}
- shots.set(src,img);img.alt=alt;pic.title='크기 조절·자르기';pic.append(img);pic.onclick=()=>pick(picked===url?'':url);
+ shots.set(src,img);img.alt=alt;pic.title='크기·설명·자르기';pic.append(img);pic.onclick=()=>pick(picked===url?'':url);
  if(w){const phone=mobile.matches&&sizes.find(s=>s[0]===w)?.[2];pic.style.width=phone?phone+'%':mobile.matches?w+'px':w/column*100+'%'}
  if(url===picked){box.classList.add('on');box.append(photoBar(url,w))}
- box.append(pic);return box
+ box.dataset.url=url;box.append(pic);return box
 }
 function photoBar(url,w){
  const bar=el('span','','photobar'),group=el('span','','switch');
  for(const [px,label] of sizes){const b=button(label,()=>resize(url,px));b.setAttribute('aria-pressed',px===w);group.append(b)}
- bar.append(group,button('자르기·회전',()=>crop(url)),button('빼기',()=>drop(url),'warn'));return bar
+ bar.append(group,button('설명',()=>caption(url)),button('자르기·회전',()=>crop(url)),button('빼기',()=>drop(url),'warn'));return bar
 }
 function settle(whole){const on=document.querySelector('.shot.on'),r=on?.getBoundingClientRect();if(r&&(r.top<0||whole&&r.bottom>innerHeight))on.scrollIntoView()}
 function pick(url,jump){
@@ -102,8 +103,16 @@ function rewrite(url,fn){
  changed()
 }
 function resize(url,px){
- rewrite(url,m=>{const rest=(m[3]||'').replace(/(^|\s)width="?[\d.]+%?"?/,'').trim(),attr=[px&&'width="'+px+'"',rest].filter(Boolean).join(' ');return '!['+m[1]+']('+url+')'+(attr&&'{: '+attr+'}')});
+ rewrite(url,m=>{const rest=(m[3]||'').replace(/(^|\s)width="?[\d.]+%?"?/,'').trim(),attr=[px&&'width="'+px+'"',rest].filter(Boolean).join(' ');return markup(m,attr,m[4])});
  settle();document.querySelector('.photobar [aria-pressed=true]')?.focus({preventScroll:true})
+}
+function caption(url){
+ show('사진 설명');
+ const label=el('label','사진 아래 가운데에 작은 글씨로 들어갑니다.'),input=el('input');input.maxLength=200;input.placeholder='비워 두면 설명을 넣지 않습니다';
+ input.value=[...body.value.matchAll(PHOTO)].find(m=>m[2]===url)?.[4]||'';label.append(input);
+ const done=()=>{const text=input.value.trim().replaceAll('*','∗');modal.close();rewrite(url,m=>markup(m,(m[3]||'').trim(),text))};
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)done()}; // 한글을 조합하는 중의 Enter는 무시
+ panel.append(label,button('취소',()=>modal.close()),button('넣기',done,'primary'));input.focus()
 }
 function drop(url){
  if(!confirm('이 사진을 글에서 뺄까요?'))return;
@@ -172,13 +181,16 @@ function inline(node,str){
 }
 function preview(){
  $('dateLine').textContent=$('day').value.replaceAll('-','.')+'  /  '+$('lang').value.toUpperCase();$('heading').textContent=$('title').value||'제목 미리보기';
- const root=$('render');root.replaceChildren();before=shots;shots=new Map();let pre,ul;
+ const root=$('render');root.replaceChildren();before=shots;shots=new Map();let pre,ul,shot,para;
  for(const line of body.value.split('\n')){
+  const above=shot,open=para;shot=para=null;
   if(/^\x60{3}/.test(line)){if(pre)pre=null;else{pre=el('pre');root.append(pre)}continue}
   if(pre){pre.append(line+'\n');continue}
+  if(above&&/^\*[^*]+\*[ \t]*$/.test(line)){const cap=el('em','','cap'),url=above.dataset.url;inline(cap,line.trim().slice(1,-1));cap.title='설명 고치기';cap.onclick=e=>{if(!e.target.closest('a'))caption(url)};above.append(cap);para=open;continue}
   const m=line.match(/^(#{1,4}|>|[-*])\s+(.*)/);if(m&&['-','*'].includes(m[1])){if(!ul){ul=el('ul');root.append(ul)}const li=el('li');inline(li,m[2]);ul.append(li);continue}
   ul=null;if(!line.trim())continue;
-  const block=el(!m?'p':m[1]==='>'?'blockquote':'h'+m[1].length);inline(block,m?m[2]:line);root.append(block)
+  const block=!m&&open||el(!m?'p':m[1]==='>'?'blockquote':'h'+m[1].length);if(block===open)block.append(el('br'));else root.append(block);
+  inline(block,m?m[2]:line);if(!m)para=block;if(block.lastChild?.className?.startsWith('shot'))shot=block.lastChild
  }
 }
 let strip='';
@@ -186,8 +198,8 @@ function render(){
  capture();$('count').textContent=body.value.length.toLocaleString()+'자';
  const urls=[...new Set([...body.value.matchAll(PHOTO)].map(m=>m[2]))].filter(source),key=urls.map(source).join();
  if(key!==strip){
-  strip=key;$('images').replaceChildren(...urls.map(url=>{const b=button('',()=>pick(url,true)),img=el('img');b.title='크기 조절·자르기';img.src=source(url);img.alt='첨부 사진';b.append(img);return b}));
-  if(urls.length)$('images').append(el('small','사진 '+urls.length+'장 · 누르면 크기를 바꾸거나 자를 수 있습니다.'))
+  strip=key;$('images').replaceChildren(...urls.map(url=>{const b=button('',()=>pick(url,true)),img=el('img');b.title='크기·설명·자르기';img.src=source(url);img.alt='첨부 사진';b.append(img);return b}));
+  if(urls.length)$('images').append(el('small','사진 '+urls.length+'장 · 누르면 크기를 바꾸거나 설명을 달고 자를 수 있습니다.'))
  }
  if($('page').className!=='edit')preview()
 }
@@ -260,6 +272,19 @@ async function upload(files,line){ // 사진을 한 장씩 보낸다. 중간에 
  }
  return out
 }
+async function arrive(path,commit){ // 사이트는 빌드할 때마다 style.css 뒤에 커밋 번호를 붙인다(_layouts/default.html). 그 번호가 보이면 이번 글이 올라간 것이다.
+ const id=show('GitHub에 저장했습니다'),url=base+'/about/posts/'+path.slice(7,17).replaceAll('-','/')+'/'+path.slice(18,-3)+'/',line=el('p','사이트에 반영하는 중입니다. 보통 1분쯤 걸리고, 이 창은 닫아도 됩니다.');
+ line.setAttribute('role','status');panel.append(line);link('배포 확인','https://github.com/chaeng123/about/commit/'+commit);
+ const latest=()=>url+'?v='+Date.now(); // 브라우저가 최대 10분 동안 보여주는 예전 화면을 건너뛴다
+ let live=false;
+ for(let i=0;i<36&&!live;i++){
+  await new Promise(done=>setTimeout(done,5000));
+  live=await fetch(latest(),{cache:'no-store'}).then(async r=>r.ok&&(await r.text()).includes('style.css?v='+commit.slice(0,7)),()=>false)
+ }
+ if(id!==generation||!modal.open){if(live)say('발행한 글이 사이트에 반영됐습니다.');return}
+ line.textContent=live?'사이트에 반영됐습니다.':'아직 반영을 확인하지 못했습니다. 잠시 뒤 글 보기를 눌러 주세요.';
+ link('글 보기 ↗',latest());const a=panel.lastChild;a.onclick=()=>{a.href=latest()}
+}
 $('publish').onclick=async()=>{
  if(!owner)return login();
  try{
@@ -275,7 +300,7 @@ $('publish').onclick=async()=>{
     cancel.disabled=true;line.textContent='글 올리는 중…';
     const r=await api('save',{...d,files});for(const f of d.files)fresh.set(dir+f.name,face(f));doc.path=d.path;doc.sha=r.sha;doc.slug=d.path.slice(18,-3);$('slug').value=doc.slug;$('slug').disabled=$('day').disabled=true;doc.files=[];picked='';render();
     await discard(doc.id);doc.touched=0;say('GitHub 저장 완료');
-    show('GitHub에 저장했습니다');msg('배포가 끝나면 글 목록에 표시됩니다.');link('배포 확인','https://github.com/chaeng123/about/commit/'+r.commit);link('글 목록 ↗',base+'/about/'+(doc.lang==='en'?'en/':'')+'posts/')
+    arrive(d.path,r.commit)
    }catch(e){line.textContent='';throw e}finally{busy=false;cancel.disabled=$('close').disabled=false}
   },'primary'))
  }catch(e){report(e)}
